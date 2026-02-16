@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Muteyyis`s mini arcade! 💗</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    background:#ffd6ec;
+    font-family:'Press Start 2P', cursive;
+    text-align:center;
+    color:#ff4da6;
+}
+
+h1{
+    font-size:14px;
+    margin:15px;
+}
+
+button{
+    font-family:'Press Start 2P', cursive;
+    font-size:9px;
+    padding:10px;
+    margin:5px;
+    border:none;
+    background:#ff8fcf;
+    color:white;
+    cursor:pointer;
+}
+button:hover{ background:#ff4da6; }
+
+.section{ display:none; }
+
+.pixel-box{
+    border:3px solid #ff4da6;
+    padding:15px;
+    margin:10px auto;
+    width:85%;
+    background:#ffe6f5;
+}
+
+.footer{
+    font-size:9px;
+    margin-top:20px;
+    color:#aa3377;
+}
+
+/* ===== WELCOME ===== */
+#welcome{
+    position:fixed;
+    width:100%;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#ffd6ec;
+}
+
+.welcome-box{
+    background:#ffe6f5;
+    border:4px solid #ff4da6;
+    padding:25px;
+    width:85%;
+    max-width:320px;
+    box-shadow:0 0 25px #ff8fcf;
+}
+
+.start-btn{
+    margin-top:15px;
+    background:#ff4da6;
+}
+
+/* Catch area */
+#catchArea{
+    position:relative;
+    height:60vh;
+    overflow:hidden;
+    background:#ffd6ec;
+    touch-action:none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 💖 WELCOME -->
+<div id="welcome">
+    <div class="welcome-box">
+        <div style="font-size:12px;margin-bottom:15px;">
+            Hai, terima kasih sudah bermain 💖
+        </div>
+        <div style="font-size:8px;margin-bottom:15px;">
+            ~ Mutey belajar Ngoding! 🍿 ~
+        </div>
+        <button class="start-btn" onclick="startGame()">START GAME 🎮</button>
+    </div>
+</div>
+
+<h1 id="mainTitle" style="display:none;">💖 Mini Arcade 🎮</h1>
+
+<div id="menu" style="display:none;">
+    <button onclick="showGame('catch')">🍎 Catch the Emoji</button>
+    <button onclick="showGame('cook')">👩🏻‍🍳 Cooking Game</button>
+</div>
+
+<!-- ================= CATCH GAME ================= -->
+<div id="catch" class="section">
+<h1>Hey Catch Me 🧺</h1>
+<div id="score">Score: 0</div>
+<div id="catchArea"></div>
+<button onclick="backMenu()">⬅ Back</button>
+</div>
+
+<!-- ================= COOK GAME ================= -->
+<div id="cook" class="section">
+<h1>Let's Cook with Me :3</h1>
+
+<div class="pixel-box">
+💗 RULES <br><br>
+• Ikuti order <br>
+• Pilih bahan <br>
+• Klik SERVE 🍽 <br>
+• Salah = no point 😢
+</div>
+
+<div id="order">Order: 🍔</div>
+<div id="cookScore">Score: 0</div>
+
+<div>
+<button onclick="addItem('🍞')">🍞</button>
+<button onclick="addItem('🥩')">🥩</button>
+<button onclick="addItem('🧀')">🧀</button>
+<button onclick="addItem('🥬')">🥬</button>
+<button onclick="addItem('🍅')">🍅</button>
+<button onclick="addItem('🥚')">🥚</button>
+</div>
+
+<div class="pixel-box" id="plate"></div>
+
+<button onclick="serve()">Serve 🍽</button>
+<button onclick="backMenu()">⬅ Back</button>
+</div>
+
+<div class="footer" id="credit" style="display:none;">Made by Mutey 💗</div>
+
+<script>
+
+/* START */
+function startGame(){
+    welcome.style.display="none";
+    menu.style.display="block";
+    mainTitle.style.display="block";
+    credit.style.display="block";
+}
+
+function showGame(game){
+    menu.style.display="none";
+    document.getElementById(game).style.display="block";
+}
+
+function backMenu(){
+    document.querySelectorAll(".section").forEach(sec=>sec.style.display="none");
+    menu.style.display="block";
+}
+
+/* ================= CATCH GAME ================= */
+
+let score=0;
+const items=["⭐","🍎","🍅"];
+const catchArea=document.getElementById("catchArea");
+
+/* Basket */
+let basket=document.createElement("div");
+basket.innerHTML="🧺";
+basket.style.position="absolute";
+basket.style.bottom="10px";
+basket.style.fontSize="40px";
+basket.style.left="50%";
+basket.style.transform="translateX(-50%)";
+catchArea.appendChild(basket);
+
+/* MOVE DESKTOP */
+catchArea.addEventListener("mousemove",function(e){
+    moveBasket(e.clientX);
+});
+
+/* MOVE MOBILE */
+catchArea.addEventListener("touchmove",function(e){
+    e.preventDefault();
+    moveBasket(e.touches[0].clientX);
+},{passive:false});
+
+function moveBasket(x){
+    let rect=catchArea.getBoundingClientRect();
+    let pos=x-rect.left;
+    let max=rect.width-40;
+    if(pos<20) pos=20;
+    if(pos>max) pos=max;
+    basket.style.left=pos+"px";
+}
+
+/* SPAWN */
+function spawn(){
+    let item=document.createElement("div");
+    item.innerHTML=items[Math.floor(Math.random()*items.length)];
+    item.style.position="absolute";
+    item.style.top="-30px";
+    item.style.fontSize="25px";
+    item.style.left=Math.random()*90+"%";
+    item.style.transition="top 3s linear";
+    catchArea.appendChild(item);
+
+    setTimeout(()=>{ item.style.top="100%"; },10);
+
+    let check=setInterval(()=>{
+        let r1=item.getBoundingClientRect();
+        let r2=basket.getBoundingClientRect();
+        if(r1.bottom>=r2.top && r1.left<r2.right && r1.right>r2.left){
+            score++;
+            document.getElementById("score").innerText="Score: "+score;
+            item.remove();
+            clearInterval(check);
+        }
+    },20);
+
+    setTimeout(()=>{item.remove(); clearInterval(check);},3000);
+}
+setInterval(spawn,1000);
+
+/* ================= COOK GAME ================= */
+
+let cookScore=0;
+let plate=[];
+let recipes={
+"🍔":["🍞","🥩","🍅"],
+"🥪":["🍞","🧀","🥬"],
+"🍳":["🥚"],
+"🥩🍳":["🥩","🥚"],
+"🍞🍅":["🍞","🍅"]
+};
+
+let orderList=Object.keys(recipes);
+let currentOrder;
+
+function newOrder(){
+    currentOrder=orderList[Math.floor(Math.random()*orderList.length)];
+    order.innerText="Order: "+currentOrder;
+}
+
+function addItem(item){
+    plate.push(item);
+    plateDiv.innerText=plate.join(" ");
+}
+
+function serve(){
+    let required=recipes[currentOrder];
+    if(required.every(r=>plate.includes(r))){
+        cookScore++;
+    }
+    cookScoreDiv.innerText="Score: "+cookScore;
+    plate=[];
+    plateDiv.innerText="";
+    newOrder();
+}
+
+const plateDiv=document.getElementById("plate");
+const cookScoreDiv=document.getElementById("cookScore");
+
+newOrder();
+
+</script>
+
+</body>
+</html>
